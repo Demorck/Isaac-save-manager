@@ -10,8 +10,8 @@ export class Statistics_offset {
     public static readonly UNDEFINED3            = 0x20;
     public static readonly UNDEFINED4            = 0x24;
     public static readonly DEATHS                = 0x28;
-    public static readonly SHOPKEEPER_KILLS      = 0x2C;
-    public static readonly DONATION_COINS        = 0x4C;
+    public static readonly SHOPKEEPER_KILLS      = 0x30;
+    public static readonly DONATION_COINS        = 0x50;
     public static readonly TOTAL_DONATIONS       = 0x50;
     public static readonly EDEN_TOKENS           = 0x54;
     public static readonly WIN_STREAK__          = 0x58;

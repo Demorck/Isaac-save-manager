@@ -2,7 +2,17 @@ import { describe, expect, it } from "vitest";
 import { jsonEntity } from "@/Helpers/Enums/IEntity";
 import { Versions } from "@/Helpers/Enums/Versions";
 import { Save } from "@/Models/Save";
-import { changedSections, FIXTURES, hasValidChecksum, openManager, openSave, read, view } from "./helpers";
+import {
+    changedSections,
+    FIXTURES,
+    hasValidChecksum,
+    openManager,
+    openSave,
+    parse,
+    read,
+    uint32,
+    view
+} from "./helpers";
 
 type Edit = [name: string, section: number, edit: (save: Save) => void];
 
@@ -80,4 +90,12 @@ it("can open a repentance save after an online one", async () => {
     await save.load(original.slice());
     save.toggleAchievements(true);
     expect(changedSections(original, save.data)).toEqual([1]);
+});
+
+it("unlocks the 21 sins and no other statistic", async () => {
+    const original = read("saves/last_save.dat");
+    const counters = (data: Uint8Array) => range(523).map((i) => uint32(parse(data).sections[1], 12 + i * 4));
+    const save = await openSave(original);
+    save.unlockSins();
+    expect(counters(save.data)).toEqual(counters(original).map((v, i) => (i >= 500 && i <= 520 ? 69 : v)));
 });

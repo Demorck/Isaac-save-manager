@@ -37,6 +37,7 @@ export class Constants {
     public static readonly NUMBER_OF_ENTITIES: number = jsonEntity.length;
     public static readonly NUMBER_OF_ONLINE_SINS: number = 21;
     public static readonly STATISTICS_WITH_SINS: number = 523;
+    public static readonly FIRST_SIN_OFFSET: number = 500 * 4;
     public static readonly NUMBER_OF_ACHIEVEMENTS: number = 637;
     public static readonly NUMBER_OF_ONLINE_ACHIEVEMENTS: number = 641;
     public static readonly NUMBER_OF_ITEMS: number = 732;

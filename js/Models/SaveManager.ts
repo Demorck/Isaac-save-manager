@@ -155,7 +155,7 @@ export class SaveManager {
     }
 
     private getSins(): number[] {
-        let sinsOffset = this._sectionOffsets[2] - Constants.NUMBER_OF_ONLINE_SINS * 4 - 0x4 * 3;
+        let sinsOffset = this._sectionOffsets[1] + Constants.FIRST_SIN_OFFSET;
 
         let sins = new Array<number>(Constants.NUMBER_OF_ONLINE_SINS);
         for (let i = 0; i < Constants.NUMBER_OF_ONLINE_SINS; i++) {
@@ -168,9 +168,9 @@ export class SaveManager {
     }
 
     private setSins(index: number, value: number): void {
-        let sinsOffset = this._sectionOffsets[2] - Constants.NUMBER_OF_ONLINE_SINS * 4 - 0x4 * 3 + index * 4;
+        let sinsOffset = this._sectionOffsets[1] + Constants.FIRST_SIN_OFFSET + index * 4;
 
-        this._data[sinsOffset] = value;
+        this._data.set(Manipulation.getUintArray(value), sinsOffset);
         this._sins[index] = value;
     }
 
@@ -188,9 +188,6 @@ export class SaveManager {
     public unlockSins(): void {
         let count = Manipulation.toUint32(this._data, this._sectionOffsets[1] - 4);
         if (count < Constants.STATISTICS_WITH_SINS) return;
-
-        let online = this._sectionOffsets[2] - Constants.NUMBER_OF_ONLINE_SINS * 4 - 0x4 * 5;
-        this._data[online] = 1;
 
         for (let i = 0; i < Constants.NUMBER_OF_ONLINE_SINS; i++) {
             this.setSins(i, 69);

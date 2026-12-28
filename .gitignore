@@ -1,5 +1,6 @@
 /dist
 /node_modules
 *.dat
+!/assets/saves/*.dat
 *.xml
 .idea
