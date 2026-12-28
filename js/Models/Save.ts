@@ -47,7 +47,7 @@ export class Save extends Observable {
         try {
             await this._manager.load(dataFile);
         } catch (error) {
-            this.notifyObservers({loading: false, loaded: true, error: "Invalid save file header! This save file is not compatible with the website."});
+            this.notifyObservers({loading: false, loaded: true, error: (error as Error).message});
             await Promise.reject(error);
         }
 
@@ -107,6 +107,7 @@ export class Save extends Observable {
 
     private async populateAchievements(): Promise<void> {
         let numberAchievement = Constants.VERSION_LOADED == Versions.ONLINE ? Constants.NUMBER_OF_ONLINE_ACHIEVEMENTS : Constants.NUMBER_OF_ACHIEVEMENTS;
+        this._achievements = new Array(numberAchievement);
         for (let i = 0; i < numberAchievement; i++) {
             this._achievements[i] = new Achievement(EAchievements.getString(i));
             let unlocked = this._manager.achievements[i] == 1;
@@ -259,6 +260,7 @@ export class Save extends Observable {
 
     public toggleItems(toggle: boolean = true): void {
         this._items.forEach((item) => {
+            if (item.getID() == -1) return;
             item.setSeen(toggle);
             this._manager.setItems(item.getID(), toggle);
         });
@@ -434,7 +436,7 @@ export class Save extends Observable {
         );
 
 
-
+        Constants.VERSION_LOADED = this._version;
         return new_save.data
     }
 

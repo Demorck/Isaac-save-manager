@@ -1,5 +1,5 @@
-import {Constants} from "@/Helpers/Constants";
-import {Versions} from "@/Helpers/Enums/Versions";
+import { Constants } from "@/Helpers/Constants";
+import { Versions } from "@/Helpers/Enums/Versions";
 
 export class Manipulation {
     public static rshift(value: number, shift: number): number {
@@ -119,23 +119,21 @@ export class Manipulation {
         let result = new Uint8Array(offset + length + 4);
         result.set(data.slice(0, offset + length), 0);
         for (let i = 0; i < 4; i++) {
-            let shifted = checksum >> (i * 8) & 0xFF;
-            result[offset + length + i] = shifted;
+            result[offset + length + i] = checksum >> (i * 8) & 0xFF;
         }
         
         return result;
     }
 
     public static testChecksum(checksum: number, dataChecksum: number): boolean {
-        let maskedChecksum = checksum & 0x000000FF;
-        let result = dataChecksum & maskedChecksum;
-        
-        return result === dataChecksum;
+        return checksum === dataChecksum;
     }
 
     public static is_correct_header(data: Uint8Array, _version: Versions): boolean {
         for (let i = 0; i < Constants.HEADER_LENGTH; i++) {
-            if (Manipulation.getInt(data, i, 1) != Constants.HEADER[i]) {
+            let currentInt = Manipulation.getInt(data, i, 1);
+            if (currentInt != Constants.HEADER[i] &&
+                currentInt != Constants.HEADER_FCK_NICALIS[i]) {
                 console.error(`Header mismatch at index ${i}: expected ${Constants.HEADER[i]}, got ${Manipulation.getInt(data, i, 1)}`);
                 return false;
             }

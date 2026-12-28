@@ -888,7 +888,7 @@ const jsonEntity = [
     {
         "id": 68,
         "name": "Peep Eye",
-        "variant": 1,
+        "variant": 10,
         "isBoss": false,
         "isSpecial": true
     },

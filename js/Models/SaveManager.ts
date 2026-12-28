@@ -21,7 +21,7 @@ export class SaveManager {
     private _kills: number[];
     private _hits: number[];
     private _encounters: number[];
-    
+
     private _stats: Map<string, number>;
 
     constructor() {
@@ -94,31 +94,36 @@ export class SaveManager {
     }
 
     public async load(dataFile: Uint8Array): Promise<void> {
+        let version = Manipulation.getInt(dataFile, Constants.VERSION_OFFSET, 1);
+        let correct = Manipulation.is_correct_header(dataFile, version);
+        if (!correct) {
+            throw new Error("Invalid save file header! This save file is not compatible with the website.");
+        }
+        if (version === Constants.OLD_ONLINE_VERSION) {
+            throw new Error("This save is too old! Open it once with the latest version of the game, then try again.");
+        }
+
+        this._version = version;
+
+
         this._data = dataFile;
         if (!this.testChecksum()) {
             console.log("Checksum is invalid, updating...");
             this.updateChecksum();
         }
 
-        this._version = Manipulation.getInt(this._data, Constants.VERSION_OFFSET, 1);
-        let correct = Manipulation.is_correct_header(this._data, this._version);
-        if (!correct) {
-            throw new Error("Invalid save file header! This save file is not compatible with the website.");
-        }
-
-
         this._sectionOffsets = Manipulation.getSectionOffsets(this._data);
         this._bestiaryOffsets = Manipulation.getBestiaryOffsets(this._data, this._sectionOffsets);
         // this._sectionOffsets.forEach(element => console.log(element.toString(16)));
-        
+
 
         this._achievements = this.getAchievements();
         this._mark = this.getMark();
         this._challenges = this.getChallenges();
         this._items = this.getItems();
-        this._sins = this.getSins();  
-        this._stats = this.getStats();        
-        
+        this._sins = this.getSins();
+        this._stats = this.getStats();
+
         this._deaths = this.getDeaths();
         this._kills = this.getKills();
         this._hits = this.getHits();
@@ -130,8 +135,8 @@ export class SaveManager {
         let offset = Constants.HEADER_OFFSET;
         let length = data.length - offset - 4;
         let checksum = Manipulation.calculateChecksum(data, offset, length);
-        let dataChecksum = data[offset + length]
-        
+        let dataChecksum = Manipulation.toUint32(data, offset + length);
+
         let test = Manipulation.testChecksum(checksum, dataChecksum)
         return test;
     }
@@ -151,7 +156,7 @@ export class SaveManager {
 
     private getSins(): number[] {
         let sinsOffset = this._sectionOffsets[2] - Constants.NUMBER_OF_ONLINE_SINS * 4 - 0x4 * 3;
-        
+
         let sins = new Array<number>(Constants.NUMBER_OF_ONLINE_SINS);
         for (let i = 0; i < Constants.NUMBER_OF_ONLINE_SINS; i++) {
             let int = Manipulation.toUint32(this._data, sinsOffset);
@@ -164,7 +169,7 @@ export class SaveManager {
 
     private setSins(index: number, value: number): void {
         let sinsOffset = this._sectionOffsets[2] - Constants.NUMBER_OF_ONLINE_SINS * 4 - 0x4 * 3 + index * 4;
-        
+
         this._data[sinsOffset] = value;
         this._sins[index] = value;
     }
@@ -181,6 +186,9 @@ export class SaveManager {
     }
 
     public unlockSins(): void {
+        let count = Manipulation.toUint32(this._data, this._sectionOffsets[1] - 4);
+        if (count < Constants.STATISTICS_WITH_SINS) return;
+
         let online = this._sectionOffsets[2] - Constants.NUMBER_OF_ONLINE_SINS * 4 - 0x4 * 5;
         this._data[online] = 1;
 
@@ -191,7 +199,7 @@ export class SaveManager {
 
     private getChecklistUnlocks(charIndex: number): number[] {
         let resultData = new Array<number>(Constants.NUMBER_OF_MARKS);
-        
+
         if (charIndex == 14) { // The Forgotten
             let offset = this._sectionOffsets[1] + 0x32C;
             for (let i = 0; i < Constants.NUMBER_OF_MARKS; i++) {
@@ -212,7 +220,7 @@ export class SaveManager {
                 if (i == 8)
                     offset += 0x4C
                 if (i == 9 || i == 10)
-                    offset += 0x3C                
+                    offset += 0x3C
             }
         } else { // Characters before The Forgotten
             let offset = this._sectionOffsets[1] + 0x6C;
@@ -268,14 +276,14 @@ export class SaveManager {
                 if (i == 10)
                     offset += 0x50
             }
-        }        
+        }
         this._data[currentOffset] = difficulty;
         this._mark[charIndex][mark] = difficulty;
     }
 
     private getAchievements(): number[] {
         let achievementsOffset = this._sectionOffsets[0];
-        
+
         let achievements = new Array<number>(Constants.NUMBER_OF_ONLINE_ACHIEVEMENTS);
         for (let i = 0; i < Constants.NUMBER_OF_ONLINE_ACHIEVEMENTS; i++) {
             achievementsOffset++;
@@ -289,7 +297,7 @@ export class SaveManager {
     public setAchievements(index: number, done: boolean): void {
         let achievementsOffset = this._sectionOffsets[0];
         this._data[achievementsOffset + index] = done ? 1 : 0;
-        this._achievements[index] = done ? 1 : 0;
+        this._achievements[index - 1] = done ? 1 : 0;
     }
 
     private getChallenges(): number[] {
@@ -307,7 +315,7 @@ export class SaveManager {
     public setChallenges(index: number, done: boolean): void {
         let challengesOffset = this._sectionOffsets[6];
         this._data[challengesOffset + index] = done ? 1 : 0;
-        this._challenges[index] = done ? 1 : 0;
+        this._challenges[index - 1] = done ? 1 : 0;
     }
 
     private getItems(): number[] {
@@ -325,7 +333,7 @@ export class SaveManager {
     public setItems(index: number, seen: boolean): void {
         let itemsOffset = this._sectionOffsets[3];
         this._data[itemsOffset + index] = seen ? 1 : 0;
-        this._items[index] = seen ? 1 : 0;
+        this._items[index - 1] = seen ? 1 : 0;
     }
 
     private getDeaths(): number[] {
@@ -347,11 +355,11 @@ export class SaveManager {
     private getArrayBestiary(initialOffset: number): number[] {
         let bestiaryOffset = initialOffset;
         let length = Manipulation.toUint32(this._data, bestiaryOffset + 4) / 4;
-        
+
         bestiaryOffset += 0x8;
 
         let str = "";
-        
+
         let bestiary = new Array<number>(jsonEntity.length).fill(0);
         for (let i = 0; i < length; i++) {
             let variante = Manipulation.getInt(this._data, bestiaryOffset + 1, 1);
@@ -366,17 +374,16 @@ export class SaveManager {
 
             bestiaryOffset += 0x8;
 
-            if (entityIndex === undefined)
-            {
+            if (entityIndex === undefined) {
                 // str += `id: ${id} variante: ${variante} value: ${value}, offset: ${bestiaryOffset.toString(16)}, id1/2 = ${id1.toString(16)} - ${id2.toString(16)}\n`;
-                
+
                 continue;
             }
 
-            bestiary[entityIndex] = value;   
+            bestiary[entityIndex] = value;
 
         }
-        
+
         return bestiary
     }
 
@@ -388,9 +395,9 @@ export class SaveManager {
         newData[offs + 2] = 0;
         newData[offs + 3] = 0;
         offs += 8;
-        
+
         for (let i = 0; i < array.length; i++) {
-            if (array[i] == 0)
+            if (!SaveManager.isStored(array, i))
                 continue;
 
             let variante = jsonEntity[i].variant;
@@ -399,7 +406,7 @@ export class SaveManager {
 
             const recombined = id << 4;
             const id1 = recombined & 0xFF;
-            const id2 = (recombined >> 8) & 0xFF;               
+            const id2 = (recombined >> 8) & 0xFF;
 
             newData[offs] = 0;
             newData[offs + 1] = variante;
@@ -411,7 +418,7 @@ export class SaveManager {
             newData[offs + 7] = Manipulation.getUintArray(value)[3];
             offs += 8;
         }
-        
+
         let lengthArray = Manipulation.getUintArray((offs - 8) / 2);
         newData[4] = lengthArray[0];
         newData[5] = lengthArray[1];
@@ -461,11 +468,11 @@ export class SaveManager {
 
     /**
      * death kills hits encounters
-     * @param id 
-     * @param kills 
-     * @param deaths 
-     * @param hits 
-     * @param encounter 
+     * @param id
+     * @param kills
+     * @param deaths
+     * @param hits
+     * @param encounter
      */
     public setEntity(id: number, deaths: number, kills: number, hits: number, encounter: number) {
         this._kills[id] = kills;
@@ -488,7 +495,7 @@ export class SaveManager {
     public getLengthBestiary(array: number[]): number {
         let length = 0;
         for (let i = 0; i < array.length; i++) {
-            if (array[i] != 0)
+            if (SaveManager.isStored(array, i))
                 length++;
         }
 
@@ -503,5 +510,9 @@ export class SaveManager {
         this._data.set(data, this._sectionOffsets[1]);
 
         this.updateChecksum();
+    }
+
+    private static isStored(array: number[], index: number): boolean {
+        return array[index] != 0 && Number.isInteger(jsonEntity[index].variant);
     }
 }

@@ -1,4 +1,4 @@
-import { Entities } from "@/Helpers/Enums/IEntity";
+import { Entities, jsonEntity } from "@/Helpers/Enums/IEntity";
 import { Versions } from "@/Helpers/Enums/Versions";
 import { Statistics_offset } from "@/Helpers/Statistics_offset";
 
@@ -34,8 +34,9 @@ export class Constants {
     public static readonly ENTRY_LENS = [1, 4, 4, 1, 1, 1, 1, 4, 4, 1, 546];
 
     public static readonly NUMBER_OF_CHARACTERS: number = 34;
-    public static readonly NUMBER_OF_ENTITIES: number = Object.keys(Entities).length;
+    public static readonly NUMBER_OF_ENTITIES: number = jsonEntity.length;
     public static readonly NUMBER_OF_ONLINE_SINS: number = 21;
+    public static readonly STATISTICS_WITH_SINS: number = 523;
     public static readonly NUMBER_OF_ACHIEVEMENTS: number = 637;
     public static readonly NUMBER_OF_ONLINE_ACHIEVEMENTS: number = 641;
     public static readonly NUMBER_OF_ITEMS: number = 732;
@@ -90,6 +91,7 @@ export class Constants {
 
     public static readonly LAST_VERSION: number = 0x7E;
     public static readonly ONLINE_VERSION: number = 0x82;
+    public static readonly OLD_ONLINE_VERSION: number = 0x81;
 
     public static readonly VERSION_OFFSET: number = 0x18;
     public static readonly HEADER_OFFSET: number = 0x10;
@@ -99,6 +101,8 @@ export class Constants {
 
     public static readonly HEADER_LENGTH: number = 0xF;
     public static readonly HEADER: Array<number> = [0x49, 0x53, 0x41, 0x41, 0x43, 0x4E, 0x47, 0x53, 0x41, 0x56, 0x45, 0x30, 0x39, 0x52, 0x20, 0x20];
+    public static readonly HEADER_FCK_NICALIS: Array<number> = [0x49, 0x53, 0x41, 0x41, 0x43, 0x4E, 0x47, 0x53, 0x41, 0x56, 0x45, 0x31, 0x30, 0x52, 0x20, 0x20];
+
 
     // Theses offsets are 4 bytes long
 
