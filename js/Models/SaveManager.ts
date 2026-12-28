@@ -4,6 +4,7 @@ import { ECharacters } from "@/Helpers/Enums/ECharacters";
 import { jsonEntity, findEntityById, entitiesByIdAndVariant, Entities } from "@/Helpers/Enums/IEntity";
 import { Marks } from "@/Helpers/Enums/Marks";
 import { Manipulation } from "@/Helpers/Manipulation";
+import { STATISTICS } from "@/Helpers/Statistics";
 
 export class SaveManager {
     private _data: Uint8Array;
@@ -22,7 +23,7 @@ export class SaveManager {
     private _hits: number[];
     private _encounters: number[];
 
-    private _stats: Map<string, number>;
+    private _stats: Map<number, number>;
 
     constructor() {
         this._data = new Uint8Array();
@@ -39,7 +40,7 @@ export class SaveManager {
         this._hits = new Array<number>();
         this._encounters = new Array<number>();
 
-        this._stats = new Map<string, number>();
+        this._stats = new Map<number, number>();
 
         this._version = 0;
     }
@@ -84,7 +85,7 @@ export class SaveManager {
         return this._encounters;
     }
 
-    public get stats(): Map<string, number> {
+    public get stats(): Map<number, number> {
         return new Map(this._stats);
     }
 
@@ -174,12 +175,14 @@ export class SaveManager {
         this._sins[index] = value;
     }
 
-    private getStats(): Map<string, number> {
+    private getStats(): Map<number, number> {
         let statsOffset = this._sectionOffsets[1];
-        let stats = new Map<string, number>(Constants.DICTIONNARY_STATISTICS_OFFSET);
-        Constants.DICTIONNARY_STATISTICS_OFFSET.forEach((value, key) => {
-            let int = Manipulation.toUint32(this._data, statsOffset + value);
-            stats.set(key, int);
+        let count = Manipulation.toUint32(this._data, statsOffset - 4);
+        let stats = new Map<number, number>();
+
+        STATISTICS.flatMap((group) => group.statistics).forEach(([_, offset]) => {
+            if (offset < count * 4)
+                stats.set(offset, Manipulation.toUint32(this._data, statsOffset + offset));
         });
 
         return stats;
@@ -192,6 +195,8 @@ export class SaveManager {
         for (let i = 0; i < Constants.NUMBER_OF_ONLINE_SINS; i++) {
             this.setSins(i, 69);
         }
+
+        this._stats = this.getStats();
     }
 
     private getChecklistUnlocks(charIndex: number): number[] {
@@ -500,7 +505,8 @@ export class SaveManager {
     }
 
     public get_section_offsets(): number[] {
-        return [this._sectionOffsets[1], this._sectionOffsets[1] + 0x6C];
+        let start = this._sectionOffsets[1];
+        return [start, start + Constants.NUMBER_OF_REPENTANCE_STATISTICS * 4];
     }
 
     public convertToRepentance(data: Uint8Array) {

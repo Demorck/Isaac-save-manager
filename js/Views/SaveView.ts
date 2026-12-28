@@ -17,6 +17,8 @@ import { getItemTemplate } from './Templates/ItemTemplate';
 import { getChallengeTemplate } from './Templates/ChallengeTemplate';
 import { getBestiaryTemplate } from './Templates/BestiaryTemplate';
 import { getCharacterTemplate } from './Templates/CharacterTemplate';
+import { STATISTICS } from "@/Helpers/Statistics";
+import { getStatisticsTemplate } from "./Templates/StatisticsTemplate";
 
 export class SaveView implements Observer {
     private _achievements: HTMLElement;
@@ -260,13 +262,8 @@ export class SaveView implements Observer {
     }
 
     private populateStats(data: any): void {
-        console.log(data)
-        data.stats.forEach((value: number, key: string) => {
-            let elements = this._stats.querySelector("span#" + key);
-            if (!elements)
-                return;
-
-            elements.innerHTML = value.toString();            
-        });
+        this._stats.querySelector(".empty")?.classList.add("hidden");
+        let groups = STATISTICS.map((group, index) => getStatisticsTemplate(group, data.stats, index === 0));
+        render(groups, this._stats.querySelector(".wrapper") as RenderRootNode);
     }
 }

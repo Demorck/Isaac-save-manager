@@ -201,7 +201,7 @@ function getAssetPath($name) {
                     </div>
 
                     <div class="flex flex-col md:flex-row gap-6">
-                        <div class="flex-1 card rounded-2xl p-6 md:p-8 flex flex-col gap-4">
+                        <div class="flex-1 card rounded-2xl p-6 md:p-8 flex flex-col gap-4 h-fit">
                             <h2 class="text-2xl section-title tracking-wide">Functionalities</h2>
                             <ul class="list-disc list-inside text-sm color-muted card-inner p-4 rounded-lg flex flex-col gap-1">
                                 <li>Unlock all achievements</li>
@@ -212,7 +212,7 @@ function getAssetPath($name) {
                                 <li>Unlock one thing instead of all</li>
                             </ul>
 
-                            <h2 class="text-2xl section-title tracking-wide mt-auto pt-4">Roadmap</h2>
+                            <h2 class="text-2xl section-title tracking-wide pt-4">Roadmap</h2>
                             <ul class="list-disc list-inside text-sm color-muted card-inner p-4 rounded-lg flex flex-col gap-1">
                                 <li>Unlock sins</li>
                                 <li>Unlock only characters?</li>
@@ -224,14 +224,10 @@ function getAssetPath($name) {
 
                         <div class="flex-1 card rounded-2xl p-6 md:p-8 flex flex-col gap-4">
                             <h2 class="text-2xl section-title tracking-wide">Statistics</h2>
-                            <ul id="content-stats" class="list-none font-mono text-sm flex flex-col">
-                                <li class="stat-row flex justify-between py-2"><span>Number of deaths:</span> <span id="deaths" class="font-bold color-accent">0</span></li>
-                                <li class="stat-row flex justify-between py-2"><span>Mom's Kills:</span> <span id="mom-kills" class="font-bold color-accent">0</span></li>
-                                <li class="stat-row flex justify-between py-2"><span>Number of rocks broken:</span> <span id="broken-rocks" class="font-bold color-accent">0</span></li>
-                                <li class="stat-row flex justify-between py-2"><span>Shopkeeper kills:</span> <span id="shopkeeper-kills" class="font-bold color-accent">0</span></li>
-                                <li class="stat-row flex justify-between py-2"><span>Coins in donation machine:</span> <span id="donation-coins" class="font-bold color-accent">0</span></li>
-                                <li class="pt-2 text-center text-xs color-muted italic">More is coming...</li>
-                            </ul>
+                            <div id="content-stats" class="font-mono text-sm">
+                                <p class="empty color-muted italic">Load a save file to see your stats.</p>
+                                <div class="wrapper flex flex-col gap-2"></div>
+                            </div>
                         </div>
                     </div>
 

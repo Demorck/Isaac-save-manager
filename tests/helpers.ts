@@ -11,7 +11,7 @@ const TABS = ["marks", "achievements", "items", "challenges", "bestiary", "stats
 
 const ALL_FIXTURES = readdirSync(ASSETS, { recursive: true, encoding: "utf8" })
     .map((file) => file.replaceAll("\\", "/"))
-    .filter((file) => file.endsWith(".dat") && file !== "wrong checksum.dat");
+    .filter((file) => file.endsWith(".dat") && !file.endsWith("wrong checksum.dat"));
 
 vi.stubGlobal("requestAnimationFrame", (callback: () => void) => setImmediate(callback));
 vi.stubGlobal("fetch", async () => new Response(read("saves/fresh_rep.dat")));

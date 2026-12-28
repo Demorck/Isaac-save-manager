@@ -28,9 +28,11 @@ describe("convert last_save to repentance", () => {
         // Ids without item (43, 61...) are not converted
         const realItems = (items: any[]) => items.filter((item) => item._id !== -1);
         expect(realItems(after.items)).toEqual(realItems(before.items));
-        for (const key of ["challenges", "bestiary", "stats"]) {
+        for (const key of ["challenges", "bestiary"]) {
             expect(after[key], key).toEqual(before[key]);
         }
+
+        expect([...after.stats]).toEqual([...before.stats].filter(([offset]) => offset < 496 * 4));
     });
 
     it("does not modify the online save", () => {

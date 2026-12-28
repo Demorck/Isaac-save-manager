@@ -21,7 +21,7 @@ export class Save extends Observable {
     private _challenges: Challenge[];
     private _entities: Entity[];
     private _version: Versions;
-    private _stats: Map<string, number>;
+    private _stats: Map<number, number>;
     private _filename: string;
 
     constructor() {
@@ -300,6 +300,7 @@ export class Save extends Observable {
     public unlockSins(): void {
         this._manager.unlockSins();
         this._manager.updateChecksum();
+        this.populateStats();
         
         this.notifyObservers({sins: true});
     }
@@ -387,6 +388,9 @@ export class Save extends Observable {
         const data = new Uint8Array(arrayBuffer);
         await new_save.load(data);
 
+        let offset = this._manager.get_section_offsets()
+        let stats = this._manager.data.subarray(offset[0], offset[1]);
+        new_save._manager.convertToRepentance(stats);
 
         this._achievements.forEach((achievement) => {
             if (achievement.isOnline()) return;
@@ -427,9 +431,6 @@ export class Save extends Observable {
             }
         });
 
-        let offset = this._manager.get_section_offsets()
-        let stats = this._manager.data.subarray(offset[0], offset[1]);
-        new_save._manager.convertToRepentance(stats);
         this._filename = this._filename.replace(
             /rep\+persistentgamedata(\d+)(.*)\.dat$/,
             "rep_persistentgamedata$1$2.dat"

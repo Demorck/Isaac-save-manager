@@ -57,7 +57,7 @@ it("sees nothing as done in a fresh save", async () => {
 });
 
 it("repairs a wrong checksum", async () => {
-    const save = await openSave(read("wrong checksum.dat"));
+    const save = await openSave(read("saves/wrong checksum.dat"));
     expect(hasValidChecksum(save.data)).toBe(true);
 });
 
@@ -81,4 +81,17 @@ it.each(OLD_FIXTURES)("refuses %s and keeps the current save", async (file) => {
     await expect(save.load(read(file))).rejects.toThrow("too old");
     expect(errors).toEqual([expect.stringContaining("latest version of the game")]);
     expect(Buffer.compare(save.data, current)).toBe(0);
+});
+
+it("reads the statistics of last_save", async () => {
+    const { stats } = view(await openSave(read("saves/last_save.dat")));
+    expect(stats.get(0x04)).toBe(2235); // Mom's Heart
+    expect(stats.get(0x28)).toBe(2177); // Deaths
+    expect(stats.get(0x30)).toBe(3433); // Shopkeepers
+    expect(stats.get(0x50)).toBe(754); // Donation machine
+});
+
+it("has no online statistics in a repentance save", async () => {
+    const { stats } = view(await openSave(read("saves/fresh_rep.dat")));
+    expect(Math.max(...stats.keys())).toBeLessThan(496 * 4);
 });

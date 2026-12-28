@@ -68,7 +68,10 @@ describe.each(FIXTURES)("edit %s", (file) => {
         save.unlockSins();
         expect(hasValidChecksum(save.data)).toBe(true);
         expect(changedSections(original, save.data).filter((changed) => changed !== 2)).toEqual([]);
-        expect(view(await openSave(save.data))).toEqual(before);
+
+        const after = view(save);
+        expect(view(await openSave(save.data))).toEqual(after);
+        expect({ ...after, stats: before.stats }).toEqual(before);
     });
 });
 

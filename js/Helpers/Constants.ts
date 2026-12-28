@@ -1,6 +1,5 @@
 import { Entities, jsonEntity } from "@/Helpers/Enums/IEntity";
 import { Versions } from "@/Helpers/Enums/Versions";
-import { Statistics_offset } from "@/Helpers/Statistics_offset";
 
 export class Constants {
     public static readonly SECTION_OFFSET: number = 0x14;
@@ -35,11 +34,16 @@ export class Constants {
 
     public static readonly NUMBER_OF_CHARACTERS: number = 34;
     public static readonly NUMBER_OF_ENTITIES: number = jsonEntity.length;
+
     public static readonly NUMBER_OF_ONLINE_SINS: number = 21;
     public static readonly STATISTICS_WITH_SINS: number = 523;
     public static readonly FIRST_SIN_OFFSET: number = 500 * 4;
+    public static readonly NUMBER_OF_REPENTANCE_STATISTICS: number = 496;
+
     public static readonly NUMBER_OF_ACHIEVEMENTS: number = 637;
     public static readonly NUMBER_OF_ONLINE_ACHIEVEMENTS: number = 641;
+
+
     public static readonly NUMBER_OF_ITEMS: number = 732;
     public static readonly NUMBER_OF_MARKS: number = 12;
     public static readonly NUMBER_OF_CHALLENGES: number = 45;
@@ -103,20 +107,4 @@ export class Constants {
     public static readonly HEADER_LENGTH: number = 0xF;
     public static readonly HEADER: Array<number> = [0x49, 0x53, 0x41, 0x41, 0x43, 0x4E, 0x47, 0x53, 0x41, 0x56, 0x45, 0x30, 0x39, 0x52, 0x20, 0x20];
     public static readonly HEADER_FCK_NICALIS: Array<number> = [0x49, 0x53, 0x41, 0x41, 0x43, 0x4E, 0x47, 0x53, 0x41, 0x56, 0x45, 0x31, 0x30, 0x52, 0x20, 0x20];
-
-
-    // Theses offsets are 4 bytes long
-
-    public static readonly DICTIONNARY_STATISTICS_OFFSET: Map<string, number> = new Map<string, number>([
-        ["mom-kills", Statistics_offset.MOM_KILLS],
-        ["broken-rocks", Statistics_offset.ROCKS_DESROYED],
-        ["deaths", Statistics_offset.DEATHS],
-        ["shopkeeper-kills", Statistics_offset.SHOPKEEPER_KILLS],
-        ["donation-coins", Statistics_offset.DONATION_COINS],
-        ["eden-tokens", Statistics_offset.EDEN_TOKENS],
-        ["win-streak", Statistics_offset.WIN_STREAK__],
-        ["best-streak", Statistics_offset.BEST_STREAK],
-        ["donation", Statistics_offset.DONATION],
-        ["poop-destroyed", Statistics_offset.POOP_DESTROYED],
-    ]);
 }
