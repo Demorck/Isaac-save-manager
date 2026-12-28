@@ -4,7 +4,7 @@
   "description": "Here the frontend of Isaaconnect available at https://isaaconnect.com.",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run",
     "build": "webpack",
     "watch": "webpack --watch",
     "build:prod": "webpack --mode=production"
@@ -18,6 +18,7 @@
     "terser-webpack-plugin": "^5.3.11",
     "ts-loader": "^9.5.1",
     "typescript": "^5.7.2",
+    "vitest": "^5.1.2",
     "webpack": "^5.97.1",
     "webpack-cli": "^6.0.1",
     "webpack-manifest-plugin": "^5.0.0"

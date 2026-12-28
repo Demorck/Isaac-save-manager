@@ -297,6 +297,7 @@ export class Save extends Observable {
 
     public unlockSins(): void {
         this._manager.unlockSins();
+        this._manager.updateChecksum();
         
         this.notifyObservers({sins: true});
     }
